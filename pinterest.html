@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Pinterest Replica</title>
+  <script src="https://unpkg.com/feather-icons"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      font-size: 16px;
+    }
+    .container {
+      display: flex;
+      min-height: 100vh;
+    }
+    .sidebar {
+      width: 80px;
+      padding: 20px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      align-items: center;
+      border-right: 1px solid #ccc;
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100vh;
+      background: #fff;
+      padding-top: 20px;
+    }
+    .sidebar img {
+      width: 36px;
+      height: 36px;
+      cursor: pointer;
+    }
+    .sidebar svg {
+      width: 28px;
+      height: 28px;
+      cursor: pointer;
+      stroke-width: 2;
+      transition: 0.2s ease-in-out;
+    }
+    .sidebar svg:hover {
+      transform: scale(1.1);
+      stroke: #E60023;
+    }
+    .icon-wrapper {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .icon-label {
+      position: absolute;
+      bottom: -22px;
+      background: #333;
+      color: #fff;
+      font-size: 12px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease-in-out, transform 0.2s ease-in-out;
+      transform: translateY(6px);
+      white-space: nowrap;
+    }
+    .icon-wrapper:hover .icon-label {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .settings {
+      margin-top: auto;
+      padding-bottom: 40px;
+    }
+    .content-area {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      margin-left: 80px; 
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 20px;
+      border-bottom: 1px solid #ccc;
+      position: sticky;
+      top: 0;
+      background: #fff;
+      z-index: 10;
+    }
+    .topbar-left {
+      flex: 1;
+      display: flex;
+    }
+    .topbar-right {
+      margin-left: 24px;
+      padding-right: 20px;
+    }
+    .topbar svg {
+      width: 32px;
+      height: 32px;
+      cursor: pointer;
+    }
+    .search-container {
+      position: relative;
+      width: 100%;
+    }
+    .search-container input {
+      width: 100%;
+      height: 40px;
+      border-radius: 50px;
+      padding: 0 56px;
+      border: none;
+      background: #f1f1f1;
+      font-size: 16px;
+      box-sizing: border-box;
+    }
+    .search-container .icon-left,
+    .search-container .icon-right {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      stroke-width: 2;
+    }
+    .search-container .icon-left {
+      left: 18px;
+    }
+    .search-container .icon-right {
+      right: 18px;
+    }
+    .main-area {
+      display: flex;
+      flex: 1;
+    }
+    .main {
+      flex: 1;
+      padding: 20px;
+    }
+    .tabs {
+      display: flex;
+      gap: 30px;
+      margin-bottom: 20px;
+      font-weight: 600;
+    }
+    .tabs span {
+      cursor: pointer;
+      padding-bottom: 6px;
+    }
+    .tabs .active {
+      border-bottom: 2px solid black;
+    }
+    .pin-grid {
+      column-count: auto;
+      column-width: 250px;
+      column-gap: 20px;
+    }
+    .pin-grid img {
+      width: 100%;
+      max-width: 250px;
+      margin-bottom: 20px;
+      border-radius: 12px;
+      display: block;
+      border: 1px solid #000;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      transition: transform 0.2s ease;
+    }
+    .pin-grid img:hover {
+      transform: translateY(-4px);
+    }
+    .recommendations {
+      width: 260px;
+      padding: 20px;
+      border-left: 1px solid #ccc;
+      flex-shrink: 0;
+    }
+    .recommendations h3 {
+      margin-top: 0;
+      margin-bottom: 15px;
+    }
+    .recommendations img {
+      max-width: 250px;
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      display: block;
+      object-fit: cover;
+      border: 1px solid #000;
+    }
+    .recommendations img:hover {
+      transform: translateY(-4px);
+    }
+    .recommendations-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .recommendations .card {
+      background: #f9f9f9;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="sidebar">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/0/08/Pinterest-logo.png" alt="Pinterest Logo">
+      <div class="icon-wrapper"><i data-feather="home"></i><span class="icon-label">Home</span></div>
+      <div class="icon-wrapper"><i data-feather="grid"></i><span class="icon-label">Moodboard</span></div>
+      <div class="icon-wrapper"><i data-feather="compass"></i><span class="icon-label">Explore</span></div>
+      <div class="icon-wrapper"><i data-feather="plus-circle"></i><span class="icon-label">Create Pin</span></div>
+      <div class="icon-wrapper"><i data-feather="bell"></i><span class="icon-label">Notifications</span></div>
+      <div class="icon-wrapper"><i data-feather="message-circle"></i><span class="icon-label">Messages</span></div>
+      <div class="icon-wrapper settings">
+        <i data-feather="settings"></i>
+        <span class="icon-label">Settings</span>
+      </div>
+    </div>
+
+    <div class="content-area">
+      <div class="topbar">
+        <div class="topbar-left">
+          <div class="search-container">
+            <i data-feather="search" class="icon-left"></i>
+            <input type="text" placeholder="Search...">
+            <i data-feather="mic" class="icon-right"></i>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="icon-wrapper"><i data-feather="user"></i><span class="icon-label">Profile</span></div>
+        </div>
+      </div>
+
+      <div class="main-area">
+        <div class="main">
+          <div class="tabs">
+            <span class="active">All</span>
+            <span>Aesthetics</span>
+            <span>Ideas</span>
+          </div>
+          <div class="pin-grid">
+            <img src="https://i.pinimg.com/originals/9a/4b/8b/9a4b8b6d4369ef5e5bbc9bc3451de664.jpg" alt="Pin 1">
+          <img src="https://i.pinimg.com/236x/94/b6/cc/94b6cc282430ef169df131de1ad12843.jpg" alt="Pin 2">
+          <img src="https://i.pinimg.com/736x/53/7e/a4/537ea43f838f905a17fdad9ca5e5b096.jpg" alt="Pin 3">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ5N1gG5oKRtFSr2gGIvwrHi0c78yJaHbSvzA&s" alt="Pin 4">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRpVy3VIEMTcpDs3YwJMzh4L7Gh1on8SBbnbg&s" alt="Pin 5">
+          <img src="https://preview.redd.it/ive-created-a-few-sketches-of-my-favorite-anime-characters-v0-gc4zqkjlwhke1.jpg?width=640&crop=smart&auto=webp&s=00e56e3f71c90037a1ea2306d30982e1de2c8613" alt="Pin 6">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTJW7sZzZWKpjnFdg6wv84MmxWNh3PjQ-wqiQ&s" alt="Pin 7">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQO5g1QKq_uWEq2-3f6mYqhDBZgLsdBmnvZLw&s" alt="Pin 8">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQbX9ht6otL4384bz1k2t39scQroq_1RaXffA&s" alt="Pin 9">
+          <img src="https://i.pinimg.com/736x/d0/18/a7/d018a7be6ccb6f37afd96a7dd0ef6ef0.jpg" alt="Pin 10">
+          <img src="https://i.pinimg.com/736x/af/70/59/af705966bbc5dd92011e47cbb00918db.jpg" alt="Pin 11">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQWk3RtPnz6NYDxrnd_2sOPKaij7ajfqlD04Q&s" alt="Pin 12">
+          <img src="https://i.pinimg.com/236x/2d/ab/f1/2dabf1272b16a774619e25746a086b2a.jpg" alt="Pin 13">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR1DHSL2dpCNNhvzl12yGbhoZnYDhs-4je3tw&s" alt="Pin 14">
+          <img src="https://images.squarespace-cdn.com/content/v1/517e6c4fe4b08d6929ed7cc6/1586370608365-V836WJRRJMJE6GNGGZZY/blog+instagram+and+pinterest+lisa+m+griffin.jpg" alt="Pin 15">
+          <img src="https://i.pinimg.com/736x/2a/ec/9c/2aec9ceb0d863aa273b61eef3da4450c.jpg" alt="Pin 16">
+          <img src="https://i.pinimg.com/736x/61/e2/fb/61e2fb6d8aa835e1193ce331845294b1.jpg" alt="Pin 17">
+          <img src="https://i.pinimg.com/736x/52/3a/04/523a04cc5592e446df9a288d61b7d156.jpg" alt="Pin 18">
+          <img src="https://i.pinimg.com/736x/bd/16/73/bd167308b60baf59f58c2cfe4d0c0019.jpg" alt="Pin 19">
+          <img src="https://i.pinimg.com/736x/d0/5e/ba/d05eba2e404e58822567c895c195fb3c.jpg" alt="Pin 20">
+          <img src="https://i.pinimg.com/736x/08/c8/00/08c800d4c860b4fd9bd6d6c1472a8af9.jpg" alt="Pin 21">
+          <img src="https://i.pinimg.com/736x/90/df/fa/90dffa49032beb900131827c5595a663.jpg" alt="Pin 22">
+          <img src="https://i.pinimg.com/1200x/f2/94/19/f2941954dac4c5d3568e1b1778372e67.jpg" alt="Pin 23"> 
+          </div>
+        </div>
+        <div class="recommendations">
+          <div class="tabs"><span class="active">Recommendations</span></div>
+          <img src="https://i.pinimg.com/736x/78/5e/84/785e84f2037506c4308c44dbd0c992a1.jpg" alt="rcmd 3">
+          <img src="https://i.pinimg.com/736x/00/a8/37/00a837bc5945c1719d8be62f75133286.jpg" alt="rcmd 1">
+          <img src="https://i.pinimg.com/736x/fa/b7/ce/fab7cea9dd9ad4adae5bc97a65afde01.jpg" alt="rcmd 2">
+          <img src="https://i.pinimg.com/736x/08/83/23/088323e0707f3b0792868330a98ebbf0.jpg" alt="rcmd 4">
+          <img src="https://i.pinimg.com/1200x/46/8c/c3/468cc3dc032949a5d86e1dff3d7b8699.jpg" alt="rcmd 5">
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    feather.replace();
+  </script>
+</body>
+</html>
